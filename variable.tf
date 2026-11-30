@@ -102,3 +102,22 @@ variable "tsig_key_secret" {
   description = "Base64-encoded secret associated with the TSIG key used for secure DNS updates."
   sensitive   = true
 }
+
+variable "servers" {
+  type = map(object({
+    service_type = string
+    server_tags  = optional(string, "")
+    unprivileged = optional(bool, true)
+    cores        = optional(number, 2)
+    memory       = optional(number, 4096)
+    disk_size    = optional(string, "32G")
+    disk_mounts = optional(list(object({
+      nkey         = string
+      slot         = number
+      mp           = string
+      storage_name = string
+      size         = string
+    })), [])
+  }))
+  description = "A mapping of server names with their configurations."
+}

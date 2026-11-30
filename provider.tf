@@ -74,3 +74,58 @@ locals {
     vmid => d.result.ip
   }
 }
+
+module "database_servers" {
+  source = "./modules/proxmox_lxc_container"
+  for_each = {
+    for name, config in var.servers : name => config if config.service_type == "database"
+  }
+  unprivileged      = each.value.unprivileged
+  hostname          = each.key
+  proxmox_node_name = var.proxmox_node_name
+  memory            = each.value.memory
+  cores             = each.value.cores
+  disk_size         = each.value.disk_size
+  server_tags       = each.value.server_tags
+
+  public_ssh_key      = var.public_ssh_key
+  proxmox_vm_password = var.proxmox_vm_password
+  os_image            = var.os_image
+}
+
+module "application_servers" {
+  source = "./modules/proxmox_lxc_container"
+  for_each = {
+    for name, config in var.servers : name => config if config.service_type == "application"
+  }
+  hostname          = each.key
+  unprivileged      = each.value.unprivileged
+  proxmox_node_name = var.proxmox_node_name
+  memory            = each.value.memory
+  cores             = each.value.cores
+  disk_size         = each.value.disk_size
+  server_tags       = each.value.server_tags
+  disk_mounts       = each.value.disk_mounts
+
+  public_ssh_key      = var.public_ssh_key
+  proxmox_vm_password = var.proxmox_vm_password
+  os_image            = var.os_image
+}
+
+module "infrastructure_servers" {
+  source = "./modules/proxmox_lxc_container"
+  for_each = {
+    for name, config in var.servers : name => config if config.service_type == "intrastructure"
+  }
+  hostname          = each.key
+  unprivileged      = each.value.unprivileged
+  proxmox_node_name = var.proxmox_node_name
+  memory            = each.value.memory
+  cores             = each.value.cores
+  disk_size         = each.value.disk_size
+  server_tags       = each.value.server_tags
+
+  public_ssh_key      = var.public_ssh_key
+  proxmox_vm_password = var.proxmox_vm_password
+  os_image            = var.os_image
+}

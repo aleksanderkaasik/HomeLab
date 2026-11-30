@@ -16,6 +16,7 @@ node = ""
 print_mode = ""
 
 if print_mode not in modes:
+    print("No mode was selected.\nPlease select one of the following modes: host, ssh, nick")
     exit()
     
 ticketUrl = f"https://{proxmox_host}:8006/api2/json/access/ticket"
@@ -29,6 +30,7 @@ cookies = {"PVEAuthCookie": responseTicket.json()["data"]["ticket"]}
 content =json.loads(open("terraform.tfstate", "r").read())
 
 vmidList = []
+printed_groups = set()
 for x in range( len( content["resources"] )):
     if content["resources"][x]["type"] != "proxmox_lxc":
         continue
@@ -61,13 +63,15 @@ for x in range( len( content["resources"] )):
                 if y == 0:
                     print(f"\n[{host}]")
                 answer = f"{hostname}"
-
             case "ssh":
                 answer = f"Host {host}\n    HostName {hostname}\n    User ansible\n    Port 22\n    IdentityFile ~/.ssh/ansible"
-                
             case "nick":
-                if y == 0:
-                    print(f"\n[{host}]")
+                if "module" in content["resources"][x]:
+                    group = content["resources"][x]["module"].split(".")[-1].split("[")[0]
+                else:
+                    group = host
+                if group not in printed_groups:
+                    print(f"\n[{group}]")
+                    printed_groups.add(group)
                 answer = f"{nick} ansible_host={hostname}"
-
         print(answer)
